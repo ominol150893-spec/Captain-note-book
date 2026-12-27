@@ -1,89 +1,246 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Captain Note Book</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: { extend: {} }
-    }
-  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Poppins', sans-serif; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
 </head>
-<body class="bg-gray-900 text-gray-100 min-h-screen pb-20 font-sans">
+<body class="bg-slate-900 text-slate-100 min-h-screen pb-20 selection:bg-emerald-500 selection:text-white">
+
   <!-- Header -->
-  <header class="bg-gray-800 border-b border-gray-700 p-4 flex items-center justify-between">
+  <header class="bg-slate-800 border-b border-slate-700 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
     <div>
-      <h1 class="text-xl font-bold text-green-400">Captain Note Book</h1>
-      <p class="text-xs text-gray-400">MH 12 AB 1234 • Ramesh Patil</p>
+      <h1 class="text-xl font-bold text-emerald-400">Captain Note Book</h1>
+      <p class="text-xs text-slate-400 font-medium">MH 12 AB 1234 • Ramesh Patil</p>
     </div>
-    <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-gray-900 text-gray-200 border border-gray-700 rounded px-2 py-1 text-sm focus:outline-none focus:border-green-500">
-      <option value="en">English</option>
-      <option value="hi">हिन्दी</option>
-      <option value="mr">मराठी</option>
-      <option value="bn">বাংলা</option>
-    </select>
+    <div class="flex items-center gap-2">
+      <button onclick="speakSummary()" id="voiceBtn" class="p-2.5 bg-slate-700 hover:bg-slate-600 rounded-full text-emerald-400 transition shadow-sm" title="Sunein">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+      </button>
+      <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-slate-900 text-slate-200 border border-slate-700 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:border-emerald-500">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="mr">मराठी</option>
+        <option value="bn">বাংলা</option>
+      </select>
+    </div>
   </header>
 
-  <!-- Summary Cards -->
+  <!-- Navigation Tabs -->
+  <nav class="bg-slate-900/95 border-b border-slate-800 sticky top-14 z-20 px-2 py-2 flex gap-1.5 overflow-x-auto">
+    <button onclick="switchTab('today')" id="tabBtn-today" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shrink-0 shadow-sm transition">Aaj</button>
+    <button onclick="switchTab('month')" id="tabBtn-month" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 shrink-0 transition">Mahina</button>
+    <button onclick="switchTab('hisab')" id="tabBtn-hisab" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 shrink-0 transition">Hisab/Wallet</button>
+    <button onclick="switchTab('docs')" id="tabBtn-docs" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 shrink-0 transition">Docs Vault</button>
+    <button onclick="switchTab('setting')" id="tabBtn-setting" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 shrink-0 transition">Setting</button>
+  </nav>
+
+  <!-- Main Content -->
   <main class="p-4 space-y-4">
-    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
-      <h2 class="text-sm font-semibold text-gray-400" data-i18n="saving">Aaj ki Bachat</h2>
-      <p class="text-3xl font-bold text-green-400 mt-1" id="totalSaving">₹0</p>
+
+    <!-- TAB 1: AAJ (TODAY) -->
+    <div id="tab-today" class="tab-content active space-y-4">
+      <!-- Balance Card -->
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
+        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold" data-i18n="saving">Aaj ki Bachat</span>
+        <div class="flex items-baseline justify-between mt-1">
+          <h2 class="text-3xl font-extrabold text-emerald-400" id="totalSaving">₹0</h2>
+          <span class="text-xs text-emerald-500 bg-emerald-500/10 px-2.5 py-0.5 rounded border border-emerald-500/20 font-medium">Active</span>
+        </div>
+      </div>
+
+      <!-- Quick Summary Grid -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-slate-800 p-3.5 rounded-xl border border-slate-700 text-center">
+          <span class="text-[11px] text-slate-400 block font-medium" data-i18n="earnings">Kamai</span>
+          <span class="text-lg font-bold text-blue-400 block mt-0.5" id="totalEarnings">₹0</span>
+        </div>
+        <div class="bg-slate-800 p-3.5 rounded-xl border border-slate-700 text-center">
+          <span class="text-[11px] text-slate-400 block font-medium" data-i18n="cng">CNG</span>
+          <span class="text-lg font-bold text-rose-400 block mt-0.5" id="totalCng">₹0</span>
+        </div>
+        <div class="bg-slate-800 p-3.5 rounded-xl border border-slate-700 text-center">
+          <span class="text-[11px] text-slate-400 block font-medium" data-i18n="expense">Kharcha</span>
+          <span class="text-lg font-bold text-amber-400 block mt-0.5" id="totalExpense">₹0</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="openModal('earning')" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white p-3 rounded-xl font-semibold text-xs shadow-md transition flex flex-col items-center gap-1">
+          <span class="text-base">+</span> Kamai
+        </button>
+        <button onclick="openModal('cng')" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white p-3 rounded-xl font-semibold text-xs shadow-md transition flex flex-col items-center gap-1">
+          <span class="text-base">+</span> CNG
+        </button>
+        <button onclick="openModal('expense')" class="bg-amber-600 hover:bg-amber-700 active:scale-95 text-white p-3 rounded-xl font-semibold text-xs shadow-md transition flex flex-col items-center gap-1">
+          <span class="text-base">+</span> Kharcha
+        </button>
+      </div>
+
+      <!-- History List -->
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-slate-300" data-i18n="history">Hisab Kitab</h3>
+          <button onclick="clearHistory()" class="text-xs text-rose-400 hover:underline font-medium">Reset</button>
+        </div>
+        <div id="historyList" class="space-y-2 text-sm max-h-72 overflow-y-auto">
+          <p class="text-slate-500 italic py-4 text-center" data-i18n="no_data">Abhi koi entry nahi hai.</p>
+        </div>
+      </div>
     </div>
 
-    <div class="grid grid-cols-3 gap-2">
-      <div class="bg-gray-800 p-3 rounded-lg border border-gray-700 text-center">
-        <span class="text-xs text-gray-400 block" data-i18n="earnings">Kamai</span>
-        <span class="text-lg font-bold text-blue-400" id="totalEarnings">₹0</span>
-      </div>
-      <div class="bg-gray-800 p-3 rounded-lg border border-gray-700 text-center">
-        <span class="text-xs text-gray-400 block" data-i18n="cng">CNG</span>
-        <span class="text-lg font-bold text-red-400" id="totalCng">₹0</span>
-      </div>
-      <div class="bg-gray-800 p-3 rounded-lg border border-gray-700 text-center">
-        <span class="text-xs text-gray-400 block" data-i18n="expense">Kharcha</span>
-        <span class="text-lg font-bold text-yellow-400" id="totalExpense">₹0</span>
+    <!-- TAB 2: MAHINA (MONTH) -->
+    <div id="tab-month" class="tab-content space-y-4">
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
+        <h3 class="text-sm font-semibold text-slate-300 mb-3">Mahine ka Audit</h3>
+        <div class="space-y-3">
+          <div class="flex justify-between py-2 border-b border-slate-700/60">
+            <span class="text-slate-400 text-sm">Kul Kamai (Total Earnings)</span>
+            <span class="font-bold text-blue-400 text-sm" id="monthEarnings">₹0</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-slate-700/60">
+            <span class="text-slate-400 text-sm">Total CNG Expense</span>
+            <span class="font-bold text-rose-400 text-sm" id="monthCng">₹0</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-slate-700/60">
+            <span class="text-slate-400 text-sm">Total Kharcha (Repair/Other)</span>
+            <span class="font-bold text-amber-400 text-sm" id="monthExpense">₹0</span>
+          </div>
+          <div class="flex justify-between py-2 pt-1 font-bold text-base">
+            <span class="text-slate-200">Net Mahine ki Bachat</span>
+            <span class="text-emerald-400" id="monthSaving">₹0</span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Actions -->
-    <div class="grid grid-cols-3 gap-2">
-      <button onclick="openModal('earning')" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg font-medium text-sm transition">+ Kamai</button>
-      <button onclick="openModal('cng')" class="bg-red-600 hover:bg-red-700 text-white p-3 rounded-lg font-medium text-sm transition">+ CNG</button>
-      <button onclick="openModal('expense')" class="bg-yellow-600 hover:bg-yellow-700 text-white p-3 rounded-lg font-medium text-sm transition">+ Kharcha</button>
-    </div>
-
-    <!-- History -->
-    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
-      <h3 class="text-sm font-semibold text-gray-300 mb-2" data-i18n="history">Hisab Kitab</h3>
-      <div id="historyList" class="space-y-2 text-sm">
-        <p class="text-gray-500 italic" data-i18n="no_data">Abhi koi entry nahi hai.</p>
+    <!-- TAB 3: HISAB / WALLET -->
+    <div id="tab-hisab" class="tab-content space-y-4">
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md space-y-3">
+        <h3 class="text-sm font-semibold text-slate-300">Platform Split (Ola/Uber/Rapido)</h3>
+        <div id="platformStats" class="space-y-2.5">
+          <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700 flex justify-between items-center">
+            <span class="text-xs text-blue-400 font-semibold">OLA</span>
+            <span class="text-sm font-bold" id="platform-Ola">₹0</span>
+          </div>
+          <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700 flex justify-between items-center">
+            <span class="text-xs text-sky-400 font-semibold">UBER</span>
+            <span class="text-sm font-bold" id="platform-Uber">₹0</span>
+          </div>
+          <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700 flex justify-between items-center">
+            <span class="text-xs text-emerald-400 font-semibold">RAPIDO</span>
+            <span class="text-xs sm text-sm font-bold" id="platform-Rapido">₹0</span>
+          </div>
+          <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700 flex justify-between items-center">
+            <span class="text-xs text-amber-400 font-semibold">DIRECT</span>
+            <span class="text-sm font-bold" id="platform-Direct">₹0</span>
+          </div>
+        </div>
       </div>
     </div>
+
+    <!-- TAB 4: DOCS VAULT -->
+    <div id="tab-docs" class="tab-content space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <label class="bg-slate-800 p-4 rounded-xl border border-dashed border-slate-600 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-emerald-500 transition">
+          <input type="file" accept="image/*" class="hidden" onchange="uploadDoc(event, 'DL')" />
+          <div class="p-2.5 bg-slate-900 rounded-full text-emerald-400">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <span class="text-xs font-semibold text-slate-200">DL Upload / Photo</span>
+        </label>
+        <label class="bg-slate-800 p-4 rounded-xl border border-dashed border-slate-600 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-emerald-500 transition">
+          <input type="file" accept="image/*" class="hidden" onchange="uploadDoc(event, 'RC')" />
+          <div class="p-2.5 bg-slate-900 rounded-full text-blue-400">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <span class="text-xs font-semibold text-slate-200">RC Upload / Photo</span>
+        </label>
+        <label class="bg-slate-800 p-4 rounded-xl border border-dashed border-slate-600 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-emerald-500 transition col-span-2">
+          <input type="file" accept="image/*" class="hidden" onchange="uploadDoc(event, 'PUC')" />
+          <div class="p-2.5 bg-slate-900 rounded-full text-amber-400">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <span class="text-xs font-semibold text-slate-200">PUC / Insurance Upload</span>
+        </label>
+      </div>
+
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-md">
+        <h3 class="text-sm font-semibold text-slate-300 mb-3">Stored Documents</h3>
+        <div id="docList" class="grid grid-cols-2 gap-3">
+          <p class="text-slate-500 text-xs italic col-span-2 text-center py-4">No documents uploaded yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: SETTINGS -->
+    <div id="tab-setting" class="tab-content space-y-4">
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md space-y-4">
+        <h3 class="text-base font-semibold text-slate-200">Profile & Vehicle Info</h3>
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-slate-400">Captain Name</label>
+          <input type="text" id="driverName" value="Ramesh Patil" onchange="saveProfile()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-slate-400">Vehicle Number</label>
+          <input type="text" id="vehicleNumber" value="MH 12 AB 1234" onchange="saveProfile()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="pt-2">
+          <button onclick="exportData()" class="w-full bg-slate-700 hover:bg-slate-600 text-slate-200 py-3 rounded-xl text-sm font-semibold transition shadow-sm">Export Data (JSON Backup)</button>
+        </div>
+      </div>
+    </div>
+
   </main>
 
-  <!-- Modals -->
-  <div id="modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4">
-    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700 w-full max-w-sm space-y-4">
-      <h3 class="text-lg font-bold text-gray-200" id="modalTitle">Entry Dalein</h3>
-      <input type="text" id="entryLabel" placeholder="Platform / Note" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-gray-100 focus:outline-none focus:border-green-500" />
-      <input type="number" id="entryAmount" placeholder="Amount (₹)" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-gray-100 focus:outline-none focus:border-green-500" />
-      <div class="flex justify-end space-x-2">
-        <button onclick="closeModal()" class="px-4 py-2 bg-gray-700 rounded text-gray-300 text-sm">Cancel</button>
-        <button onclick="saveEntry()" class="px-4 py-2 bg-green-600 hover:bg-green-700 rounded text-white text-sm">Save</button>
+  <!-- MODAL -->
+  <div id="modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50 backdrop-blur-sm">
+    <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 w-full max-w-sm space-y-4 shadow-xl">
+      <h3 class="text-lg font-bold text-slate-100" id="modalTitle">Entry Dalein</h3>
+      
+      <div id="platformField" class="hidden space-y-1.5">
+        <label class="text-xs text-slate-400 font-medium">Platform</label>
+        <select id="entryPlatform" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+          <option value="Ola">Ola</option>
+          <option value="Uber">Uber</option>
+          <option value="Rapido">Rapido</option>
+          <option value="Direct">Direct / Cash</option>
+        </select>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-xs text-slate-400 font-medium">Details / Note</label>
+        <input type="text" id="entryLabel" placeholder="e.g. Airport Trip / CNG Pump" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-xs text-slate-400 font-medium">Amount (₹)</label>
+        <input type="number" id="entryAmount" placeholder="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal()" class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-slate-300 text-sm font-medium transition">Cancel</button>
+        <button onclick="saveEntry()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 rounded-xl text-white text-sm font-semibold shadow-md transition">Save</button>
       </div>
     </div>
   </div>
 
+  <!-- SCRIPT -->
   <script>
     let entries = JSON.parse(localStorage.getItem('captain_entries')) || [];
+    let docs = JSON.parse(localStorage.getItem('captain_docs')) || {};
     let currentModalType = '';
 
     const translations = {
-      en: { saving: 'Savings', earnings: 'Earnings', cng: 'CNG', expense: 'Expense', history: 'Today\'s Log', no_data: 'No entries yet.' },
+      en: { saving: 'Today\'s Savings', earnings: 'Earnings', cng: 'CNG', expense: 'Expense', history: 'Transaction Log', no_data: 'No entries yet.' },
       hi: { saving: 'Aaj ki Bachat', earnings: 'Kamai', cng: 'CNG', expense: 'Kharcha', history: 'Hisab Kitab', no_data: 'Abhi koi entry nahi hai.' },
       mr: { saving: 'Aajchi Bachat', earnings: 'Kamai', cng: 'CNG', expense: 'Kharcha', history: 'Hisaab', no_data: 'Kahi data nahi aahe.' },
       bn: { saving: 'Ajker Sonchay', earnings: 'Aay', cng: 'CNG', expense: 'Khoroch', history: 'Hisab Kitab', no_data: 'Ekhono kono entry nei.' }
@@ -96,9 +253,18 @@
       });
     }
 
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.className = 'tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 shrink-0 transition');
+
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      document.getElementById(`tabBtn-${tabId}`).className = 'tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shrink-0 shadow-sm transition';
+    }
+
     function openModal(type) {
       currentModalType = type;
-      document.getElementById('modalTitle').innerText = \`Add \${type.toUpperCase()}\`;
+      document.getElementById('platformField').style.display = (type === 'earning') ? 'block' : 'none';
+      document.getElementById('modalTitle').innerText = `+ ${type.toUpperCase()}`;
       document.getElementById('modal').classList.remove('hidden');
     }
 
@@ -109,33 +275,156 @@
     }
 
     function saveEntry() {
-      const label = document.getElementById('entryLabel').value;
+      const label = document.getElementById('entryLabel').value || 'General';
       const amount = parseFloat(document.getElementById('entryAmount').value) || 0;
-      if (!label || amount <= 0) return alert('Sahi jaankari bharein');
-      entries.unshift({ type: currentModalType, label, amount, time: new Date().toLocaleTimeString() });
+      const platform = document.getElementById('entryPlatform').value || 'Direct';
+      
+      if (amount <= 0) return alert('Sahi amount bharein');
+      
+      entries.unshift({ 
+        id: Date.now(),
+        type: currentModalType, 
+        label, 
+        amount, 
+        platform,
+        date: new Date().toLocaleDateString(),
+        time: new Date().toLocaleTimeString() 
+      });
+      
       localStorage.setItem('captain_entries', JSON.stringify(entries));
       closeModal();
       render();
     }
 
+    function deleteEntry(id) {
+      entries = entries.filter(e => e.id !== id);
+      localStorage.setItem('captain_entries', JSON.stringify(entries));
+      render();
+    }
+
+    function clearHistory() {
+      if (confirm('Kya aap saara hisab delete karna chahte hain?')) {
+        entries = [];
+        localStorage.setItem('captain_entries', JSON.stringify(entries));
+        render();
+      }
+    }
+
+    function uploadDoc(e, type) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        docs[type] = event.target.result;
+        localStorage.setItem('captain_docs', JSON.stringify(docs));
+        renderDocs();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderDocs() {
+      const container = document.getElementById('docList');
+      container.innerHTML = '';
+      const types = ['DL', 'RC', 'PUC'];
+      types.forEach(t => {
+        if (docs[t]) {
+          container.innerHTML += `
+            <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-900 h-28 shadow-sm">
+              <img src="${docs[t]}" class="w-full h-full object-cover" />
+              <span class="absolute top-1 left-1 bg-black/75 backdrop-blur-xs text-white text-[10px] px-2 py-0.5 rounded-md font-semibold">${t}</span>
+            </div>`;
+        }
+      });
+      if (Object.keys(docs).length === 0) {
+        container.innerHTML = '<p class="text-slate-500 text-xs italic col-span-2 text-center py-4">No documents uploaded yet.</p>';
+      }
+    }
+
+    function speakSummary() {
+      if (!('speechSynthesis' in window)) return alert('Voice TTS not supported');
+      const text = `Aaj ki कुल बचत ${document.getElementById('totalSaving').innerText}, कमाई ${document.getElementById('totalEarnings').innerText}, CNG खर्च ${document.getElementById('totalCng').innerText}, aur kharcha ${document.getElementById('totalExpense').innerText} hai.`;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'hi-IN';
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function saveProfile() {
+      localStorage.setItem('captain_profile', JSON.stringify({
+        name: document.getElementById('driverName').value,
+        vehicle: document.getElementById('vehicleNumber').value
+      }));
+    }
+
+    function exportData() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ entries, docs }));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "captain_notebook_backup.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
     function render() {
       const list = document.getElementById('historyList');
       list.innerHTML = '';
-      let sav = 0, earn = 0, cng = 0, exp = 0;
+      let earn = 0, cng = 0, exp = 0;
+      let platforms = { Ola: 0, Uber: 0, Rapido: 0, Direct: 0 };
+      
       entries.forEach(e => {
-        if(e.type === 'earning') earn += e.amount;
+        if(e.type === 'earning') {
+          earn += e.amount;
+          if (platforms[e.platform] !== undefined) platforms[e.platform] += e.amount;
+        }
         if(e.type === 'cng') cng += e.amount;
         if(e.type === 'expense') exp += e.amount;
-        const color = e.type === 'earning' ? 'text-blue-400' : (e.type === 'cng' ? 'text-red-400' : 'text-yellow-400');
-        list.innerHTML += \`<div class="flex justify-between p-2 bg-gray-900 rounded border border-gray-700"><span>\${e.label}</span><span class="\${color}">₹\${e.amount}</span></div>\`;
+        
+        const color = e.type === 'earning' ? 'text-blue-400' : (e.type === 'cng' ? 'text-rose-400' : 'text-amber-400');
+        const badge = e.type === 'earning' ? `<span class="text-[10px] text-blue-500 font-semibold uppercase px-1.5 py-0.5 rounded bg-blue-500/10">${e.platform}</span>` : '';
+        
+        list.innerHTML += `
+          <div class="flex items-center justify-between p-3.5 bg-slate-900/80 rounded-xl border border-slate-800 shadow-xs">
+            <div class="space-y-0.5">
+              <p class="text-xs font-semibold text-slate-200">${e.label}</p>
+              ${badge}
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-bold ${color}">₹${e.amount}</span>
+              <button onclick="deleteEntry(${e.id})" class="text-slate-600 hover:text-rose-400 transition">×</button>
+            </div>
+          </div>`;
       });
-      sav = earn - (cng + exp);
-      document.getElementById('totalSaving').innerText = \`₹\${sav}\`;
-      document.getElementById('totalEarnings').innerText = \`₹\${earn}\`;
-      document.getElementById('totalCng').innerText = \`₹\${cng}\`;
-      document.getElementById('totalExpense').innerText = \`₹\${exp}\`;
+      
+      const sav = earn - (cng + exp);
+      document.getElementById('totalSaving').innerText = `₹${sav}`;
+      document.getElementById('totalEarnings').innerText = `₹${earn}`;
+      document.getElementById('totalCng').innerText = `₹${cng}`;
+      document.getElementById('totalExpense').innerText = `₹${exp}`;
+
+      document.getElementById('monthEarnings').innerText = `₹${earn}`;
+      document.getElementById('monthCng').innerText = `₹${cng}`;
+      document.getElementById('monthExpense').innerText = `₹${exp}`;
+      document.getElementById('monthSaving').innerText = `₹${sav}`;
+
+      Object.keys(platforms).forEach(p => {
+        const el = document.getElementById(`platform-${p}`);
+        if(el) el.innerText = `₹${platforms[p]}`;
+      });
+
+      if (entries.length === 0) {
+        list.innerHTML = `<p class="text-slate-500 italic py-6 text-center text-xs" data-i18n="no_data">Abhi koi entry nahi hai.</p>`;
+      }
     }
+
+    // Initialize profile
+    const storedProfile = JSON.parse(localStorage.getItem('captain_profile'));
+    if (storedProfile) {
+      document.getElementById('driverName').value = storedProfile.name || 'Ramesh Patil';
+      document.getElementById('vehicleNumber').value = storedProfile.vehicle || 'MH 12 AB 1234';
+    }
+
     render();
+    renderDocs();
   </script>
 </body>
 </html>
