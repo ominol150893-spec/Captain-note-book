@@ -1,256 +1,141 @@
 <!DOCTYPE html>
-<html lang="en-IN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Captain Note Book</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --background: #f8fafc;
-      --foreground: #0f172a;
-      --card: #ffffff;
-      --content: #f1f5f9;
-      --border: #e2e8f0;
-      --muted-foreground: #64748b;
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {} }
     }
-    .tabular { font-variant-numeric: tabular-nums; }
-    button:active { transform: scale(0.97); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
+  </script>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div class="max-w-md mx-auto min-h-screen flex flex-col border-x border-[var(--border)] bg-[var(--background)]">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-20 px-4 py-3 flex items-center justify-between gap-2 text-white shadow-md" style="background: linear-gradient(135deg, #0f766e 0%, #0b5d56 100%);">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl font-black shrink-0 border-2 border-white/40" style="background: rgba(255,255,255,0.18);">📒</div>
-        <div class="min-w-0">
-          <div class="text-lg font-extrabold leading-tight truncate">Captain Note Book</div>
-          <div id="hdrSub" class="text-xs opacity-90 font-semibold truncate">Ola • Uber • Rapido</div>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="demoResetBtn" class="h-9 px-2.5 rounded-full text-xs font-bold border border-white/30" style="background: rgba(255,255,255,0.16);" title="Demo">✨</button>
-        <button id="langBtn" class="h-9 px-3 rounded-full text-xs font-extrabold border border-white/30" style="background: rgba(255,255,255,0.18);">HG</button>
-      </div>
-    </header>
-
-    <!-- Main Scroll Area -->
-    <main class="flex-1 p-3.5 pb-24 space-y-3.5">
-      <!-- TAB: TODAY -->
-      <section id="tabToday" class="space-y-3.5">
-        <div class="flex items-center justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-1.5">
-          <button id="prevDayBtn" class="w-11 h-11 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xl font-black">‹</button>
-          <button id="todayBtn" class="flex-1 text-center px-2">
-            <div id="dateMain" class="text-base font-extrabold">Aaj</div>
-            <div id="dateSub" class="text-xs text-[var(--muted-foreground)] font-semibold"></div>
-          </button>
-          <button id="nextDayBtn" class="w-11 h-11 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xl font-black">›</button>
-        </div>
-
-        <!-- Doc Expiry Alert Banner -->
-        <button id="docAlertBanner" class="hidden w-full rounded-2xl p-3 border-2 flex items-center justify-between gap-2 text-left" style="background:#fffbeb;border-color:#fbbf24;color:#92400e;">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-xl shrink-0">⚠️</span>
-            <div class="min-w-0">
-              <div id="alertTitle" class="text-xs font-black"></div>
-              <div id="alertSub" class="text-xs font-semibold truncate"></div>
-            </div>
-          </div>
-          <span class="text-lg font-black shrink-0">›</span>
-        </button>
-
-        <!-- Hero Profit Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 shadow-sm">
-          <div class="flex items-center justify-between gap-2">
-            <span id="profitLbl" class="text-sm font-bold text-[var(--muted-foreground)]">💰 Aaj ki Bachat</span>
-            <button id="speakDayBtn" class="h-9 px-3 rounded-full text-xs font-extrabold flex items-center gap-1.5 border" style="background:#e6f6f4;color:#0d5e58;border-color:#99d8d0;">
-              <span>🔊</span><span id="speakLbl">Sunein</span>
-            </button>
-          </div>
-          <div id="profitVal" class="text-4xl font-black tabular mt-1 mb-3 tracking-tight" style="color:#059669;">₹0</div>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="rounded-2xl p-2.5 text-center" style="background:#e7f8f0;color:#047857;">
-              <div id="sIncLbl" class="text-xs font-bold">Kamai</div>
-              <div id="sIncVal" class="text-base font-black tabular">₹0</div>
-            </div>
-            <div class="rounded-2xl p-2.5 text-center" style="background:#e8f4fd;color:#0369a1;">
-              <div id="sCngLbl" class="text-xs font-bold">CNG / Tel</div>
-              <div id="sCngVal" class="text-base font-black tabular">₹0</div>
-            </div>
-            <div class="rounded-2xl p-2.5 text-center" style="background:#fdecec;color:#b91c1c;">
-              <div id="sExpLbl" class="text-xs font-bold">Repair / Kharcha</div>
-              <div id="sExpVal" class="text-base font-black tabular">₹0</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3 Giant Buttons -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="openIncBtn" class="rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 text-white shadow-md min-h-[104px]" style="background: linear-gradient(135deg, #10b981, #047857);">
-            <span class="w-11 h-11 rounded-full flex items-center justify-center text-2xl font-black" style="background:rgba(255,255,255,0.22);">₹</span>
-            <span id="bIncTitle" class="text-lg font-black leading-tight">+ Kamai</span>
-            <span class="text-xs opacity-90 font-semibold">Ola / Uber / Rapido</span>
-          </button>
-          <button id="openCngBtn" class="rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 text-white shadow-md min-h-[104px]" style="background: linear-gradient(135deg, #0ea5e9, #0369a1);">
-            <span class="w-11 h-11 rounded-full flex items-center justify-center text-2xl" style="background:rgba(255,255,255,0.22);">⛽</span>
-            <span id="bCngTitle" class="text-lg font-black leading-tight">+ CNG</span>
-            <span id="bCngSub" class="text-xs opacity-90 font-semibold">CNG / Petrol</span>
-          </button>
-          <button id="openRepBtn" class="col-span-2 rounded-2xl px-4 py-3.5 flex items-center justify-center gap-3.5 text-white shadow-
-<!DOCTYPE html>
-<html lang="en-IN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Captain Note Book</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --background: #f8fafc;
-      --foreground: #0f172a;
-      --card: #ffffff;
-      --content: #f1f5f9;
-      --border: #e2e8f0;
-      --muted-foreground: #64748b;
-    }
-    .tabular { font-variant-numeric: tabular-nums; }
-    button:active { transform: scale(0.97); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
-</head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div class="max-w-md mx-auto min-h-screen flex flex-col border-x border-[var(--border)] bg-[var(--background)]">
-    <header class="sticky top-0 z-20 px-4 py-3 flex items-center justify-between gap-2 text-white shadow-md" style="background: linear-gradient(135deg, #0f766e 0%, #0b5d56 100%);">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl font-black shrink-0 border-2 border-white/40" style="background: rgba(255,255,255,0.18);">📒</div>
-        <div class="min-w-0">
-          <div class="text-lg font-extrabold leading-tight truncate">Captain Note Book</div>
-          <div id="hdrSub" class="text-xs opacity-90 font-semibold truncate">Ola • Uber • Rapido</div>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="demoResetBtn" class="h-9 px-2.5 rounded-full text-xs font-bold border border-white/30" style="background: rgba(255,255,255,0.16);" title="Demo">✨</button>
-        <button id="langBtn" class="h-9 px-3 rounded-full text-xs font-extrabold border border-white/30" style="background: rgba(255,255,255,0.18);">HG</button>
-      </div>
-    </header>
-
-    <main class="flex-1 p-3.5 pb-24 space-y-3.5">
-      <!-- TAB: TODAY -->
-      <section id="tabToday" class="space-y-3.5">
-        <div class="flex items-center justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-1.5">
-          <button id="prevDayBtn" class="w-11 h-11 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xl font-black">‹</button>
-          <button id="todayBtn" class="flex-1 text-center px-2">
-            <div id="dateMain" class="text-base font-extrabold">Aaj</div>
-            <div id="dateSub" class="text-xs text-[var(--muted-foreground)] font-semibold"></div>
-          </button>
-          <button id="nextDayBtn" class="w-11 h-11 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xl font-black">›</button>
-        </div>
-
-        <!-- Doc Expiry Alert Banner -->
-        <button id="docAlertBanner" class="hidden w-full rounded-2xl p-3 border-2 flex items-center justify-between gap-2 text-left" style="background:#fffbeb;border-color:#fbbf24;color:#92400e;">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-xl shrink-0">⚠️</span>
-            <div class="min-w-0">
-              <div id="alertTitle" class="text-xs font-black"></div>
-              <div id="alertSub" class="text-xs font-semibold truncate"></div>
-            </div>
-          </div>
-          <span class="text-lg font-black shrink-0">›</span>
-        </button>
-
-        <!-- Hero Profit Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 shadow-sm">
-          <div class="flex items-center justify-between gap-2">
-            <span id="profitLbl" class="text-sm font-bold text-[var(--muted-foreground)]">💰 Aaj ki Bachat</span>
-            <button id="speakDayBtn" class="h-9 px-3 rounded-full text-xs font-extrabold flex items-center gap-1.5 border" style="background:#e6f6f4;color:#0d5e58;border-color:#99d8d0;">
-              <span>🔊</span><span id="speakLbl">Sunein</span>
-            </button>
-          </div>
-          <div id="profitVal" class="text-4xl font-black tabular mt-1 mb-3 tracking-tight" style="color:#059669;">₹0</div>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="rounded-2xl p-2.5 text-center" style="background:#e7f8f0;color:#047857;">
-              <div id="sIncLbl" class="text-xs font-bold">Kamai</div>
-              <div id="sIncVal" class="text-base font-black tabular">₹0</div>
-            </div>
-            <div class="rounded-2xl p-2.5 text-center" style="background:#e8f4fd;color:#0369a1;">
-              <div id="sCngLbl" class="text-xs font-bold">CNG / Tel</div>
-              <div id="sCngVal" class="text-base font-black tabular">₹0</div>
-            </div>
-            <div class="rounded-2xl p-2.5 text-center" style="background:#fdecec;color:#b91c1c;">
-              <div id="sExpLbl" class="text-xs font-bold">Repair / Kharcha</div>
-              <div id="sExpVal" class="text-base font-black tabular">₹0</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3 Giant Buttons -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="openIncBtn" class="rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 text-white shadow-md min-h-[104px]" style="background: linear-gradient(135deg, #10b981, #047857);">
-            <span class="w-11 h-11 rounded-full flex items-center justify-center text-2xl font-black" style="background:rgba(255,255,255,0.22);">₹</span>
-            <span id="bIncTitle" class="text-lg font-black leading-tight">+ Kamai</span>
-            <span class="text-xs opacity-90 font-semibold">Ola / Uber / Rapido</span>
-          </button>
-          <button id="openCngBtn" class="rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 text-white shadow-md min-h-[104px]" style="background: linear-gradient(135deg, #0ea5e9, #0369a1);">
-            <span class="w-11 h-11 rounded-full flex items-center justify-center text-2xl" style="background:rgba(255,255,255,0.22);">⛽</span>
-            <span id="bCngTitle" class="text-lg font-black leading-tight">+ CNG</span>
-            <span id="bCngSub" class="text-xs opacity-90 font-semibold">CNG / Petrol</span>
-          </button>
-          <button id="openRepBtn" class="col-span-2 rounded-2xl px-4 py-3.5 flex items-center justify-center gap-3.5 text-white shadow-md border" style="background:#dc2626;border-color:#b91c1c;">
-            <span class="w-9 h-9 rounded-full flex items-center justify-center text-xl" style="background:rgba(255,255,255,0.22);">🔧</span>
-            <div class="text-left min-w-0">
-              <div id="bRepTitle" class="text-base font-black leading-snug">+ Repair / Kharcha</div>
-              <div class="text-xs opacity-90 font-semibold truncate">Service, Tyre, Toll, Challan</div>
-            </div>
-          </button>
-        </div>
-      </section>
-
-      <!-- TAB: DOCS (Wallet & Documents Vault) -->
-      <section id="tabDocs" class="hidden space-y-3.5">
-        <div class="rounded-2xl p-4 border flex items-center justify-between" style="background:#eaf2ff;border-color:#bfdbfe;color:#1e40af;">
-          <div>
-            <div class="text-sm font-black">💼 Wallet & Document Vault</div>
-            <div class="text-xs font-semibold opacity-90">DL, RC, Insurance, PUC, Permit Vault</div>
-          </div>
-        </div>
-        <!-- Document items will be injected here via JS -->
-      </section>
-    </main>
-  </div>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en-IN
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <header>
-<title>Captain Note Book</title>
-  <script—
-<!DOCTYPE html>
-<html lang="en-IN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Captain Note Book</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --background: #f8fafc;
-      --foreground: #0f172a;
-    }
-  </style>
-</head>
-<body class="bg-[#F8FAFC] text-[#0F172A] min-h-screen pb-20">
-  <header class="bg-[#1B703C] text-white p-4 flex items-center justify-between">
+<body class="bg-gray-900 text-gray-100 min-h-screen pb-20 font-sans">
+  <!-- Header -->
+  <header class="bg-gray-800 border-b border-gray-700 p-4 flex items-center justify-between">
     <div>
-      <h1 class="text-xl font-bold">Captain Note Book</h1>
-      <p class="text-sm opacity-90">MH 12 AB 1234 • Ramesh Patil</p>
+      <h1 class="text-xl font-bold text-green-400">Captain Note Book</h1>
+      <p class="text-xs text-gray-400">MH 12 AB 1234 • Ramesh Patil</p>
     </div>
+    <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-gray-900 text-gray-200 border border-gray-700 rounded px-2 py-1 text-sm focus:outline-none focus:border-green-500">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="mr">मराठी</option>
+      <option value="bn">বাংলা</option>
+    </select>
   </header>
+
+  <!-- Summary Cards -->
+  <main class="p-4 space-y-4">
+    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+      <h2 class="text-sm font-semibold text-gray-400" data-i18n="saving">Aaj ki Bachat</h2>
+      <p class="text-3xl font-bold text-green-400 mt-1" id="totalSaving">₹0</p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2">
+      <div class="bg-gray-800 p-3 rounded-lg border border-gray-700 text-center">
+        <span class="text-xs text-gray-400 block" data-i18n="earnings">Kamai</span>
+        <span class="text-lg font-bold text-blue-400" id="totalEarnings">₹0</span>
+      </div>
+      <div class="bg-gray-800 p-3 rounded-lg border border-gray-700 text-center">
+        <span class="text-xs text-gray-400 block" data-i18n="cng">CNG</span>
+        <span class="text-lg font-bold text-red-400" id="totalCng">₹0</span>
+      </div>
+      <div class="bg-gray-800 p-3 rounded-lg border border-gray-700 text-center">
+        <span class="text-xs text-gray-400 block" data-i18n="expense">Kharcha</span>
+        <span class="text-lg font-bold text-yellow-400" id="totalExpense">₹0</span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="grid grid-cols-3 gap-2">
+      <button onclick="openModal('earning')" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg font-medium text-sm transition">+ Kamai</button>
+      <button onclick="openModal('cng')" class="bg-red-600 hover:bg-red-700 text-white p-3 rounded-lg font-medium text-sm transition">+ CNG</button>
+      <button onclick="openModal('expense')" class="bg-yellow-600 hover:bg-yellow-700 text-white p-3 rounded-lg font-medium text-sm transition">+ Kharcha</button>
+    </div>
+
+    <!-- History -->
+    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+      <h3 class="text-sm font-semibold text-gray-300 mb-2" data-i18n="history">Hisab Kitab</h3>
+      <div id="historyList" class="space-y-2 text-sm">
+        <p class="text-gray-500 italic" data-i18n="no_data">Abhi koi entry nahi hai.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modals -->
+  <div id="modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4">
+    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700 w-full max-w-sm space-y-4">
+      <h3 class="text-lg font-bold text-gray-200" id="modalTitle">Entry Dalein</h3>
+      <input type="text" id="entryLabel" placeholder="Platform / Note" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-gray-100 focus:outline-none focus:border-green-500" />
+      <input type="number" id="entryAmount" placeholder="Amount (₹)" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-gray-100 focus:outline-none focus:border-green-500" />
+      <div class="flex justify-end space-x-2">
+        <button onclick="closeModal()" class="px-4 py-2 bg-gray-700 rounded text-gray-300 text-sm">Cancel</button>
+        <button onclick="saveEntry()" class="px-4 py-2 bg-green-600 hover:bg-green-700 rounded text-white text-sm">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let entries = JSON.parse(localStorage.getItem('captain_entries')) || [];
+    let currentModalType = '';
+
+    const translations = {
+      en: { saving: 'Savings', earnings: 'Earnings', cng: 'CNG', expense: 'Expense', history: 'Today\'s Log', no_data: 'No entries yet.' },
+      hi: { saving: 'Aaj ki Bachat', earnings: 'Kamai', cng: 'CNG', expense: 'Kharcha', history: 'Hisab Kitab', no_data: 'Abhi koi entry nahi hai.' },
+      mr: { saving: 'Aajchi Bachat', earnings: 'Kamai', cng: 'CNG', expense: 'Kharcha', history: 'Hisaab', no_data: 'Kahi data nahi aahe.' },
+      bn: { saving: 'Ajker Sonchay', earnings: 'Aay', cng: 'CNG', expense: 'Khoroch', history: 'Hisab Kitab', no_data: 'Ekhono kono entry nei.' }
+    };
+
+    function changeLanguage(lang) {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang] && translations[lang][key]) el.innerText = translations[lang][key];
+      });
+    }
+
+    function openModal(type) {
+      currentModalType = type;
+      document.getElementById('modalTitle').innerText = \`Add \${type.toUpperCase()}\`;
+      document.getElementById('modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.add('hidden');
+      document.getElementById('entryLabel').value = '';
+      document.getElementById('entryAmount').value = '';
+    }
+
+    function saveEntry() {
+      const label = document.getElementById('entryLabel').value;
+      const amount = parseFloat(document.getElementById('entryAmount').value) || 0;
+      if (!label || amount <= 0) return alert('Sahi jaankari bharein');
+      entries.unshift({ type: currentModalType, label, amount, time: new Date().toLocaleTimeString() });
+      localStorage.setItem('captain_entries', JSON.stringify(entries));
+      closeModal();
+      render();
+    }
+
+    function render() {
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
+      let sav = 0, earn = 0, cng = 0, exp = 0;
+      entries.forEach(e => {
+        if(e.type === 'earning') earn += e.amount;
+        if(e.type === 'cng') cng += e.amount;
+        if(e.type === 'expense') exp += e.amount;
+        const color = e.type === 'earning' ? 'text-blue-400' : (e.type === 'cng' ? 'text-red-400' : 'text-yellow-400');
+        list.innerHTML += \`<div class="flex justify-between p-2 bg-gray-900 rounded border border-gray-700"><span>\${e.label}</span><span class="\${color}">₹\${e.amount}</span></div>\`;
+      });
+      sav = earn - (cng + exp);
+      document.getElementById('totalSaving').innerText = \`₹\${sav}\`;
+      document.getElementById('totalEarnings').innerText = \`₹\${earn}\`;
+      document.getElementById('totalCng').innerText = \`₹\${cng}\`;
+      document.getElementById('totalExpense').innerText = \`₹\${exp}\`;
+    }
+    render();
+  </script>
 </body>
 </html>
